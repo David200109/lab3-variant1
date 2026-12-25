@@ -1,4 +1,4 @@
-.PHONY: all run
+.PHONY: all run main.o
 
 all: lab3.exe
 lab3.exe: main.o queue.o sort.o
