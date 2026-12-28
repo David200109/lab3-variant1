@@ -1,4 +1,4 @@
-.PHONY: all run main.o benchmark
+.PHONY: all run benchmark
 
 all: lab3.exe
 lab3.exe: main.o queue.o sort.o

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 #include <ctype.h>
 #include <limits.h>
@@ -102,10 +103,39 @@ int show_file(char *name)
         printf("Ошибка открытия файла\n");
         return 1;
     }
-    char buf[1024];
-    while (fgets(buf, sizeof(buf), file) != NULL) {
-        fputs(buf, stdout);
+    size_t capacity = 128;
+    size_t length = 0;
+    char *buf = malloc(capacity);
+    if (buf == NULL) {
+        fclose(file);
+        printf("Не хватает памяти\n");
+        return 1;
     }
+
+    int ch;
+    while ((ch = fgetc(file)) != EOF) {
+        if (length == capacity) {
+            char *tmp = NULL;
+            if (capacity <= SIZE_MAX / 2) {
+                tmp = realloc(buf, capacity * 2);
+            }
+            if (tmp == NULL) {
+                free(buf);
+                fclose(file);
+                printf("Не хватает памяти\n");
+                return 1;
+            }
+            buf = tmp;
+            capacity *= 2;
+        }
+        buf[length++] = (char)ch;
+        if (ch == '\n') {
+            fwrite(buf, 1, length, stdout);
+            length = 0;
+        }
+    }
+    fwrite(buf, 1, length, stdout);
+    free(buf);
     int error = ferror(file);
     fclose(file);
     if (error) {
