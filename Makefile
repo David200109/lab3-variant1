@@ -1,4 +1,4 @@
-.PHONY: all run main.o
+.PHONY: all run main.o benchmark
 
 all: lab3.exe
 lab3.exe: main.o queue.o sort.o
@@ -11,3 +11,5 @@ sort.o: sort.c sort.h queue.h
 	gcc -c sort.c -o sort.o
 run: lab3.exe
 	.\lab3.exe
+benchmark: lab3.exe
+	uv run --offline --with matplotlib python run_benchmark.py
